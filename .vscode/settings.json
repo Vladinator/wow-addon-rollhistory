@@ -1,0 +1,32 @@
+{
+    "Lua.runtime.version": "Lua 5.1",
+    "Lua.runtime.builtin": {
+        "basic": "disable",
+        "debug": "disable",
+        "io": "disable",
+        "math": "disable",
+        "os": "disable",
+        "package": "disable",
+        "string": "disable",
+        "table": "disable",
+        "utf8": "disable"
+    },
+    "Lua.workspace.library": [
+        "~\\.vscode\\extensions\\ketho.wow-api-0.22.3\\Annotations\\Core"
+    ],
+    "Lua.diagnostics.disable": [
+        "toc-file-name"
+    ],
+    "Lua.diagnostics.globals": [
+        "CUSTOM_CLASS_COLORS",
+        "LOOT_ROLL_TYPE_DISENCHANT",
+        "LOOT_ROLL_TYPE_GREED",
+        "LOOT_ROLL_TYPE_NEED",
+        "LOOT_ROLL_TYPE_PASS",
+        "NUM_GROUP_LOOT_FRAMES",
+        "RAID_CLASS_COLORS",
+        "STANDARD_TEXT_FONT",
+        "WOW_PROJECT_FOREVER",
+        "WOW_PROJECT_CAMELOT"
+    ]
+}

@@ -1,3 +1,4 @@
+if WOW_PROJECT_ID == (WOW_PROJECT_FOREVER or WOW_PROJECT_CAMELOT) then return end -- TODO: need to observe the rollframe system in forever first
 local DF_10_1 = select(4, GetBuildInfo()) >= 100100
 if DF_10_1 then return end -- TODO: DF revamp disjoints the roll system and the history system so there is no clean connection between these two - any ideas?
 
@@ -73,7 +74,7 @@ local LootHistory do
 	---@field public state EnumEncounterLootDropRollStatePolyfill
 	---@field public isSelf boolean
 
-	---@class LootHistoryDropInfoPolyfill
+	---@class LootHistoryDropInfoPolyfill : EncounterLootDropInfo
 	---@field public lootListID number
 	---@field public itemHyperlink string
 	---@field public currentLeader LootHistoryDropInfoPlayerPolyfill
@@ -96,16 +97,16 @@ local LootHistory do
 	---@field public uniqueID string
 	---@field public lootListID? number
 	---@field public rollID? number
-	---@field public itemLink string
+	---@field public itemLink? string
 	---@field public rolls LootHistoryRollStateRollSummary[]
 
 	---@class LootHistoryDropSummary
-	---@field public rollNeedMainSpec LootHistoryRollStatePlayerInfo[]|false
-	---@field public rollNeedOffSpec LootHistoryRollStatePlayerInfo[]|false
-	---@field public rollTransmog LootHistoryRollStatePlayerInfo[]|false
-	---@field public rollGreed LootHistoryRollStatePlayerInfo[]|false
-	---@field public rollPass LootHistoryRollStatePlayerInfo[]|false
-	---@field public rollNoRoll LootHistoryRollStatePlayerInfo[]|false
+	---@field public rollNeedMainSpec? LootHistoryRollStatePlayerInfo[]|false
+	---@field public rollNeedOffSpec? LootHistoryRollStatePlayerInfo[]|false
+	---@field public rollTransmog? LootHistoryRollStatePlayerInfo[]|false
+	---@field public rollGreed? LootHistoryRollStatePlayerInfo[]|false
+	---@field public rollPass? LootHistoryRollStatePlayerInfo[]|false
+	---@field public rollNoRoll? LootHistoryRollStatePlayerInfo[]|false
 
 	---@class LootHistoryRollTypeToSummaryKey
 	local rollTypeToSummaryKey = {
@@ -127,7 +128,7 @@ local LootHistory do
 	local frame = CreateFrame("Frame")
 
 	if DF_10_1 then
-		frame:RegisterEvent("LOOT_HISTORY_UPDATE_DROP") ---@diagnostic disable-line: param-type-mismatch
+		frame:RegisterEvent("LOOT_HISTORY_UPDATE_DROP")
 	else
 		frame:RegisterEvent("LOOT_HISTORY_AUTO_SHOW")
 		frame:RegisterEvent("LOOT_HISTORY_FULL_UPDATE")
@@ -141,8 +142,8 @@ local LootHistory do
 	frame:SetScript("OnEvent", function(self, event, ...)
 		if event == "LOOT_HISTORY_UPDATE_DROP" then
 			local encounterID, lootListID = ...
-			---@type LootHistoryDropInfoPolyfill
-			local dropInfo = C_LootHistory.GetSortedInfoForDrop(encounterID, lootListID) ---@diagnostic disable-line: assign-type-mismatch
+			---@type LootHistoryDropInfoPolyfill?
+			local dropInfo = C_LootHistory.GetSortedInfoForDrop(encounterID, lootListID) ---@diagnostic expect-line: assign-type-mismatch
 			if dropInfo then
 				LootHistory:UpdateDropStateByDropInfo(dropInfo)
 			end
@@ -155,7 +156,7 @@ local LootHistory do
 			end
 			for i = 1, C_LootHistory.GetNumItems() do
 				---@type number, string, number, boolean, number?
-				local rollID, itemLink, numPlayers, isDone, winnerIdx = C_LootHistory.GetItem(i) ---@diagnostic disable-line: assign-type-mismatch
+				local rollID, itemLink, numPlayers, isDone, winnerIdx = C_LootHistory.GetItem(i)
 				if rollID then
 					LootHistory:UpdateDropStateByRollInfo(rollID, itemLink, numPlayers, isDone, winnerIdx)
 				end
@@ -314,7 +315,7 @@ local LootHistory do
 		table.wipe(drop.rolls)
 		for i = 1, numPlayers do
 			---@type string, string, number, number, boolean?
-			local name, className, rollType, rollNumber, isWinner = C_LootHistory.GetPlayerInfo(rollID, i) ---@diagnostic disable-line: assign-type-mismatch
+			local name, className, rollType, rollNumber, isWinner = C_LootHistory.GetPlayerInfo(rollID, i)
 			if name then
 				ApplyRoll(drop.rolls, name, className, self:GetRollType(rollType, true), isWinner, rollNumber)
 			end
@@ -374,7 +375,7 @@ local RollFrames do
 	---@param kind RollFrameOverlayFrameKind
 	function RollFrameOverlayFrame:OnLoad(kind)
 		self:EnableMouse(kind == "NOROLL")
-		self.overlay = self:GetParent() ---@diagnostic disable-line: assign-type-mismatch
+		self.overlay = self:GetParent() ---@diagnostic expect-line: assign-type-mismatch
 		self.text = self:CreateFontString(nil, "ARTWORK")
 		self.text:SetAllPoints()
 		self.text:SetFont(STANDARD_TEXT_FONT, 16, "THICKOUTLINE")
@@ -452,7 +453,7 @@ local RollFrames do
 	---@param ... LootHistoryRollStatePlayerInfo[]|false
 	function RollFrameOverlayFrame:Update(...)
 		local temp = {...}
-		local lines = { index = 0 } ---@type RollFrameOverlayLine[]
+		local lines = { index = 0 } ---@type RollFrameOverlayLine[] & { index: number }
 		for i = 1, #temp do
 			local players = temp[i]
 			if players then
@@ -476,7 +477,7 @@ local RollFrames do
 		for i = lines.index + 1, #text do
 			text[i] = nil
 		end
-		self.text:SetText(lines.index > 0 and lines.index or "")
+		self.text:SetFormattedText("%s", lines.index > 0 and lines.index or "")
 	end
 
 	---@param overlay RollFrameOverlay
@@ -484,7 +485,7 @@ local RollFrames do
 	---@return RollFrameOverlayFrame overlayFrame
 	local function CreateOverlayFrame(overlay, kind)
 		local template = kind == "NOROLL" and "LootRollButtonTemplate" or nil
-		---@diagnostic disable-next-line: assign-type-mismatch
+		---@diagnostic expect-next-line: assign-type-mismatch
 		local overlayFrame = CreateFrame("Button", nil, overlay, template) ---@type RollFrameOverlayFrame
 		Mixin(overlayFrame, RollFrameOverlayFrame)
 		overlayFrame:OnLoad(kind)
@@ -498,7 +499,7 @@ local RollFrames do
 	local RollFrameOverlay = {}
 
 	function RollFrameOverlay:OnLoad()
-		self.rollFrame = self:GetParent() ---@diagnostic disable-line: assign-type-mismatch
+		self.rollFrame = self:GetParent() ---@diagnostic expect-line: assign-type-mismatch
 		self.needButton = CreateOverlayFrame(self, "NEED")
 		self.greedButton = CreateOverlayFrame(self, "GREED")
 		self.transmogButton = CreateOverlayFrame(self, "TRANSMOG")
@@ -536,7 +537,7 @@ local RollFrames do
 		if not drop or not drop.lootListID then
 			return
 		end
-		---@diagnostic disable-next-line: assign-type-mismatch
+		---@diagnostic expect-next-line: assign-type-mismatch
 		local rollIDs = GetActiveLootRollIDs() ---@type number[]
 		local id ---@type number?
 		-- local myName = UnitNameUnmodified("player")
@@ -569,7 +570,7 @@ local RollFrames do
 		return self:GetByRollID(id)
 	end
 
-	---@param id number
+	---@param id? number
 	---@return RollFrame? rollFrame
 	function RollFrames:GetByRollID(id)
 		if not id then
@@ -590,7 +591,7 @@ local RollFrames do
 	---@param rollFrame RollFrame
 	---@return RollFrameOverlay overlay
 	local function CreateOverlay(rollFrame)
-		---@diagnostic disable-next-line: assign-type-mismatch
+		---@diagnostic expect-next-line: assign-type-mismatch
 		local overlay = CreateFrame("Frame", nil, rollFrame) ---@type RollFrameOverlay
 		Mixin(overlay, RollFrameOverlay)
 		overlay:OnLoad()
