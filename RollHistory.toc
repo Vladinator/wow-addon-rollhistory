@@ -3,7 +3,7 @@
 ## Title: RollHistory
 ## Notes: Enhances the default roll frames with more information from the built-in loot history feature.
 ## Author: Vladinator
-## Version: 12.1.5.261105
+## Version: 12.1.7.261203
 ## X-Curse-Project-ID: 87355
 ## X-WoWI-ID: 23341
 ## X-Wago-ID: 7x61P2N1

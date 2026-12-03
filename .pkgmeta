@@ -1,4 +1,5 @@
 package-as: RollHistory
 enable-nolib-creation: no
 ignore:
+  - meta.lua
   - .travis.yml
